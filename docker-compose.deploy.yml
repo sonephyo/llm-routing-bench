@@ -1,0 +1,17 @@
+# Overlay for public deployment. Combine with the base compose file — do not
+# replace it — so local/experiment usage of docker-compose.yml stays untouched:
+#
+#   docker compose -f docker-compose.yml -f docker-compose.deploy.yml --env-file .env up -d
+#
+# Adds only what's needed to expose the stack publicly via Cloudflare Tunnel.
+# See /Users/sonephyo/.claude/plans/goal-the-project-needs-declarative-perlis.md for the
+# milestone this belongs to.
+
+services:
+  cloudflared:
+    image: cloudflare/cloudflared:latest
+    restart: unless-stopped
+    command: tunnel run --token ${CLOUDFLARE_TUNNEL_TOKEN}
+    depends_on:
+      router:
+        condition: service_healthy
