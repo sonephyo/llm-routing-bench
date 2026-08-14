@@ -4,7 +4,7 @@
 
 A research benchmark that measures how HTTP-level load balancing strategies affect P99 tail latency when serving LLM inference workloads on vLLM. It pairs a custom Go router (implementing five routing strategies) with a factorial benchmark harness driven across token budgets, load patterns, and prompt types, then analyzes the results to characterize when routing choice matters — and when an observability-based strategy actually makes things worse.
 
-Full writeup: [`Observability-Aware-Routing-Benchmark Paper.pdf`](Observability-Aware-Routing-Benchmark%20Paper.pdf) · [`Poster.pdf`](Poster.pdf) · LaTeX source in [`paper/`](paper/)
+Full writeup: [`Observability-Aware-Routing-Benchmark Paper.pdf`](Observability-Aware-Routing-Benchmark%20Paper.pdf) · [`Poster.pdf`](Poster.pdf)
 
 ## Research Summary
 
