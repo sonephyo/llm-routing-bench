@@ -1,5 +1,7 @@
 # Analyze routing benchmark results
 
+> Note: The analysis folder is included for reference. [heterogenous_analysis.ipynb](heterogenous_analysis.ipynb) includes code sources that are referenced in the research [paper](../Observability-Aware-Routing-Benchmark%20Paper.pdf) produced. The output of json from benchmarks contains data that are yet to be discovered. 
+
 Start with the [P99 latency heatmap](figures/fig8_summary_pct_clean.png) to see where each strategy helped. Each row represents one workload and traffic pattern. A negative percentage means lower P99 latency than Round Robin for that row. A positive percentage means higher latency.
 
 For a closer look, compare [backend imbalance](figures/fig3_backend_imbalance.png) with [KV cache utilization](figures/fig4_kv_cache_utilization.png), then check [variation across repetitions](figures/fig6_reproducibility.png). All [ten figures](figures/) are available without running the notebooks.
