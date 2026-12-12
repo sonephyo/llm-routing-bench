@@ -9,7 +9,7 @@ This benchmark compares four strategies for selecting between two vLLM replicas.
 
 ### Random
 
-Selects an available backend uniformly at random for each request. It is stateless and does not observe request size or backend load. Random provides a baseline for measuring whether a routing signal improves on uninformed assignment.
+Selects a configured backend uniformly at random for each request. It is stateless and does not observe request size or backend load. Random provides a baseline for measuring whether a routing signal improves on uninformed assignment.
 
 ### Round robin
 
@@ -27,7 +27,7 @@ Routes to the backend with the lowest reported `vllm:kv_cache_usage_perc`, also 
 
 ## What the paper found
 
-Across the tested conditions, mean P99 latency was 469.2 seconds for Round Robin, 468.6 seconds for Least Queue, 481.2 seconds for Random, and 589.0 seconds for Least KV Cache. Round Robin and Least Queue were nearly tied overall. Least Queue's advantage appeared mainly for long or heterogeneous requests under bursty or ramp-up loads, and the difference between those two strategies remained small in most conditions.
+In the [Table I subset](results.md#overall-comparison), mean P99 latency was 469.2 seconds for Round Robin, 468.6 seconds for Least Queue, 481.2 seconds for Random, and 589.0 seconds for Least KV Cache. Round Robin and Least Queue were nearly tied overall. Least Queue's advantage appeared mainly for long or heterogeneous requests under bursty or ramp-up loads, and the difference between those two strategies remained small in most conditions.
 
 At 2,000 output tokens, Least KV Cache had a mean P99 of 1,685.6 seconds, compared with 1,331.8 seconds for Round Robin. The paper attributes the degradation to delayed utilization feedback: many requests can be sent to the apparently less-loaded backend before the next poll reflects the resulting pressure. This can saturate its cache and trigger vLLM preemption.
 

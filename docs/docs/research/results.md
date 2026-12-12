@@ -14,7 +14,7 @@ The results below summarize the paper's measurements on two RTX A5500 replicas s
 | Random | 481.2 | +2.6% |
 | Least KV Cache | 589.0 | +25.5% |
 
-Round Robin and Least Queue are effectively tied when results are averaged across all tested conditions. Random is modestly slower, while Least KV Cache has the highest overall mean P99.
+These Table I values match the 18 fixed workloads per strategy in experiment 3. One Least KV Cache run recorded 217 client timeouts in 1,000 requests. The table describes a subset of the 252 runs. Round Robin and Least Queue are close in this subset. Random is modestly slower, while Least KV Cache has the highest overall mean P99.
 
 ## Effect of output length
 
@@ -29,7 +29,7 @@ At 100 tokens, all strategies are within roughly 3% of one another. Differences 
 
 ## Effect of load pattern
 
-Mean P99 for homogeneous prompt conditions:
+Table III reports experiment 3 means for fixed workloads.
 
 | Load pattern | Random | Round Robin | Least Queue | Least KV Cache |
 | --- | ---: | ---: | ---: | ---: |
@@ -41,13 +41,13 @@ Round Robin and Least Queue are close in all three aggregates. Least KV Cache is
 
 ## Heterogeneous requests and load balance
 
-The ranking can shift when requests have different costs. Under uniform heterogeneous load, Random's reported P99 was 709.5 seconds and Round Robin's was 714.2 seconds. Least Queue was 3.3% slower than Random in that condition. The paper explains that request count and an instantaneous queue snapshot may not fully represent the mix of short and long work.
+The ranking can shift when requests have different costs. Under uniform heterogeneous load, Random's reported P99 was 709.5 seconds and Round Robin's was 714.2 seconds. Least Queue was 3.3% slower than Round Robin in that condition. The paper explains that request count and an instantaneous queue snapshot may not fully represent the mix of short and long work.
 
-Round Robin kept backend request imbalance close to zero by construction. In the long-prompt, 2,000-token uniform condition, the reported mean absolute request imbalance was 0 for Round Robin, 2 for Least Queue, 32 for Random, and 592.7 for Least KV Cache. The authors associate Least KV Cache's imbalance with a feedback loop: routing favors the replica with lower observed utilization, incoming requests then raise its utilization before the next poll, and traffic shifts after the delayed metric catches up.
+Round Robin kept backend request imbalance close to zero by construction. In the long-prompt, 2,000-token uniform condition, the mean absolute difference in requests assigned to the two backends was 0 for Round Robin, 2 for Least Queue, 32 for Random, and 592.7 for Least KV Cache. The authors associate Least KV Cache's imbalance with a feedback loop: routing favors the replica with lower observed utilization, incoming requests then raise its utilization before the next poll, and traffic shifts after the delayed metric catches up.
 
 ## Repeatability and practical reading
 
-For homogeneous 2,000-token conditions, the paper reports P99 standard deviations across three replicas:
+Table V reports P99 standard deviations across three repetitions. The uniform values below correspond to short prompts with 2,000 output tokens.
 
 | Strategy | Uniform | Ramp-up | Bursty |
 | --- | ---: | ---: | ---: |

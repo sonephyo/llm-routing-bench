@@ -1,60 +1,67 @@
 ---
-title: Dev Mode
-sidebar_position: 2
+title: Local development
 ---
 
-Dev mode runs the full stack using lightweight fake backends. No GPU is required. This is the recommended starting point for local development and testing without requiring GPU workloads. Utilizing dev mode will disable some load balancing functionalities that rely on llm performance (e.g. least kv cache)
+Complete the [prerequisites](prerequisites.md) first. From the repository root, use the [local Compose file](https://github.com/sonephyo/llm-routing-bench/blob/main/docker-compose.dev.yml) to check request forwarding and assignment counts.
 
-## What Runs
+```mermaid
+flowchart TB
+    C["curl"] -->|"GET /"| R["Go router<br/>localhost:7999"]
+    R --> A["backend-1:8000<br/>Fake server"]
+    R --> B["backend-2:8000<br/>Fake server"]
+    G["Grafana"] -.-> P["Prometheus"]
+    P -.->|"Every 1 s"| R
+    classDef router fill:#dbeafe,stroke:#2563eb,color:#172554
+    classDef backend fill:#dcfce7,stroke:#15803d,color:#14532d
+    classDef monitor fill:#f3e8ff,stroke:#9333ea,color:#581c87
+    class R router
+    class A,B backend
+    class P,G monitor
+```
 
-Instead of real vLLM instances, dev mode starts two simple HTTP servers that return a fixed JSON response. Everything else — the router, Prometheus, and Grafana — runs identically to production.
+## Start the router and verify rotation
 
-## Starting the Stack
+
+Set the following values in `.env`. The local demo uses Round Robin because the [fake servers](https://github.com/sonephyo/llm-routing-bench/blob/main/router/dev/fakeserver/main.go) expose no vLLM gauges.
+
+```dotenv
+MODE=local
+LB_STRATEGY=roundrobin
+```
+
+Start the stack, wait for the router to respond, then send two requests.
 
 ```bash
-make local-up router=roundrobin
+make local-up
+curl -fsS --retry 10 --retry-connrefused --retry-delay 1 http://localhost:7999/metrics > /dev/null
+curl -sS http://localhost:7999/
+curl -sS http://localhost:7999/
 ```
 
-Replace `roundrobin` with any valid strategy: `consistenthashing` | `leastqueue` | `least-kvcache`.
+On a fresh router with no other traffic, the first two replies should look like this. The `response` field contains the backend JSON encoded as a string.
 
-## Example request
-
-Running one request 
-``` bash
-curl localhost:7999
+```json
+{"message":"Selected Port Number: http://backend-1:8000","status":"OK","response":"{\"message\":\"Hello World\",\"status\":\"status\"}\n"}
 ```
 
-Running 1000 requests
-```
-for i in {1..1000}; do
-  curl -s localhost:7999 &
-done
+```json
+{"message":"Selected Port Number: http://backend-2:8000","status":"OK","response":"{\"message\":\"Hello World\",\"status\":\"status\"}\n"}
 ```
 
-## Grafana Access
+## Inspect and stop the stack
 
-After running your services, you can check the Grafana dashboard:
-
-- **URL:** [http://localhost:8000](http://localhost:8000)  
-- **Username:** `admin`  
-- **Password:** `admin` 
-
-Click the "Dashboards" option on the side bar and click on "Load Balancer & Go Runtime Metrics"
-
-## Stopping the Stack
+Check `lb_requests_total` for one assignment per backend, then stop the local stack before switching to GPU mode.
 
 ```bash
+curl -sS http://localhost:7999/metrics | grep '^lb_requests_total'
+```
+
+While the stack is running, open [Grafana](http://localhost:8000) and select **Load Balancer & Go Runtime Metrics**. If the requests fail, inspect the containers and their logs before shutting down.
+
+```bash
+docker compose -f docker-compose.dev.yml ps
+docker compose -f docker-compose.dev.yml logs --tail=30 router backend-1 backend-2
 make local-down
 ```
 
-## Ports
-
-| Service | Port |
-|---|---|
-| Backend 1 | 7777 |
-| Backend 2 | 7778 |
-| Router | 7999 |
-| Prometheus | 7998 |
-| Grafana | 8000 |
-
-This checks that all services are reachable and responding.
+To test another strategy, repeat the steps with `random` or `consistenthashing`. Random may choose the same backend twice. Consistent hashing sends repeated requests for the same URL to one backend. See [routing strategies](../reference/routing-strategies.md) for the differences.

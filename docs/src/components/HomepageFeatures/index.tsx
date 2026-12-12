@@ -1,4 +1,5 @@
 import type {ReactNode} from 'react';
+import Link from '@docusaurus/Link';
 import clsx from 'clsx';
 import Heading from '@theme/Heading';
 import styles from './styles.module.css';
@@ -10,30 +11,29 @@ type FeatureItem = {
 
 const FeatureList: FeatureItem[] = [
   {
-    title: 'Multiple Load Balancing Strategies',
+    title: 'Run locally',
     description: (
       <>
-        Benchmark and compare Round Robin, Consistent Hashing, Least KV Cache and Least Queue
-        routing strategies to find what works best for your LLM workload.
+        Follow a request through the Go router and two fake backends.
+        {' '}<Link to="/docs/getting-started/dev-mode">Try the GPU-free demo</Link>
       </>
     ),
   },
   {
-    title: 'Real-Time Metrics with Prometheus',
+    title: 'Run the experiment',
     description: (
       <>
-        Built-in Prometheus integration tracks request counts and latency per
-        backend, giving to evaluate routing performance.
+        Configure two vLLM replicas, generate traffic with Vegeta and verify the results.
+        {' '}<Link to="/docs/getting-started/production-mode">Set up the GPU benchmark</Link>
       </>
     ),
   },
   {
-    title: 'Pluggable & Extensible',
+    title: 'Explore the findings',
     description: (
       <>
-        The router is built around <code>loadbalancer.Router</code> interface
-        in Go, making it straightforward to add new routing strategies and run
-        them against the same benchmark harness.
+        Compare Round Robin, Random, Least Queue and Least KV Cache across workloads.
+        {' '}<Link to="/docs/research/results">Read the results</Link>
       </>
     ),
   },
