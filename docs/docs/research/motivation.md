@@ -7,11 +7,11 @@ LLM inference is not just a machine learning problem, it is a distributed system
 
 ## The Problem
 
-When you send a request to a large language model, something has to decide which server handles it. At small scale, it barely matters. At production scale where millions of users are sending requests and dozens of GPU nodes are being used, that decision directly affects how fast users get a response.
+When you send a request to a large language model, something has to decide which server handles it. At small scale, the choice may have little effect. With many users and GPU replicas, routing can affect how long requests wait and how evenly work is distributed.
 
 This research asks a pointed question: **do traditional load balancing strategies, the kind used in web servers and databases for decades, actually work well for LLM inference?**
 
-The answer is not obvious. LLM requests behave differently from typical web traffic. A A single request can take anywhere from a fraction of a second to tens of seconds depending on the output length, the model size, and the current state of the GPU. The serving infrastructure beneath it (KV cache, batching queues, memory pressure) creates hidden state that most routing algorithms ignore entirely.
+The answer is not obvious. LLM requests behave differently from typical web traffic. A single request can take very different amounts of time depending on its input and output length, the model, and current GPU load. Serving state such as KV cache utilization and queue depth changes as requests arrive and finish, but many basic routing strategies do not account for it.
 
 ## Why Tail Latency Is the Right Metric
 
@@ -27,10 +27,10 @@ The LLM serving ecosystem has matured quickly. Frameworks like vLLM, TensorRT-LL
 
 Most deployed systems default to round-robin or a simple load metric. There is limited empirical data comparing routing strategies under controlled, production-like conditions using real LLM inference workloads.
 
-This project provides that data. This project hopes that software engineers can make informed decisions based on their business requirements.
+This project contributes an empirical comparison intended to help practitioners make routing choices that fit their workloads and operational constraints.
 
 ## The Goal
 
 To build a reproducible benchmarking testbed that measures tail latency across a range of load balancing strategies, using realistic LLM inference workloads, and to surface concrete tradeoffs that practitioners can act on when designing their serving infrastructure.
 
-The work is applied: the output is not a new algorithm, but a clearer picture of how existing strategies behave when the workload is LLM inference rather than static file serving or database queries.
+The work is applied: it studies how existing strategies behave when request costs vary with LLM inference, rather than proposing a new routing algorithm. The current study focuses on a controlled two-replica vLLM setup and identifies questions that need testing at larger scales and under other serving configurations.
