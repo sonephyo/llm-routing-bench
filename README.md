@@ -234,6 +234,8 @@ Run the same procedure for `roundrobin`, `random`, `leastqueue` and `leastkvcach
 
 The repository excludes raw runs from version control. To support independent comparisons, record the Git commit, GPU and driver versions, container image digests, model revision and configuration with each batch. The Compose file uses floating image tags, and mixed workloads sample requests independently, so exact replay of the original runs is limited.
 
+Follow the [analysis guide](analysis/README.md) to check the 252 runs and regenerate the figures. To compare strategies without downloading any data, open the [P99 latency heatmap](analysis/figures/fig8_summary_pct_clean.png).
+
 ## Service ports
 
 | Service | Local demo | GPU stack |
@@ -281,6 +283,7 @@ Use Node.js 20 or later and npm. From the repository root, run `cd docs`, then u
 | [router/scraper/](router/scraper/) and [router/metrics/](router/metrics/) | Read vLLM gauges and expose router counters and latency histograms |
 | [router/dev/](router/dev/) | Provide fake servers and local monitoring configuration |
 | [bench/](bench/) | Generate workloads, query Prometheus and serialize results |
+| [analysis/](analysis/README.md) | Check benchmark results and compare routing strategies in Jupyter |
 | [monitoring/](monitoring/) | Configure Prometheus and Grafana for the GPU stack |
 | [demo/](demo/) | Provide example requests and load scripts |
 | [utils/run-experiment.sh](utils/run-experiment.sh) | Automate batches on the original host. Review before use because it overwrites `../.env` and hardcodes user and group IDs. |
