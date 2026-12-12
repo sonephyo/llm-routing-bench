@@ -37,9 +37,9 @@ Each pattern schedules 1,000 requests:
 
 The paper reports 84 unique combinations: four strategies × three load patterns × (three token budgets × two homogeneous prompt types + one heterogeneous condition). Each condition was run in three independent experiment batches, for 252 observations in total.
 
-Before each run, the harness waits for running and waiting backend requests to drain, then snapshots router and backend counters. It runs the selected load pattern, waits for in-flight metric scrapes to settle, records post-run counters, and collects time-series gauges at 1-second resolution. A 60-second cooldown separates runs.
+The paper describes a pre-run queue check. In the [current harness](../reference/benchmarking.md), each run starts with a baseline snapshot. Vegeta waits for outstanding responses between phases, so elapsed time can exceed the scheduled arrival period. After collecting the gauge ranges, the harness checks the queues and waits three seconds before the final snapshot. A 60-second pause separates conditions within each group. The transition from fixed to mixed workloads has no additional cooldown.
 
-Measurements include Vegeta latency percentiles, throughput and errors; router request counts and proxy latency; and backend running/waiting request counts and KV cache utilization. P99 is the primary comparison metric. The paper reports mean P99 across replicas and conditions, plus replica standard deviation in selected high-stress cases.
+Measurements include Vegeta latency percentiles, throughput and errors; router request counts and proxy latency; and backend running/waiting request counts and KV cache utilization. P99 is the primary comparison metric. The [results](results.md) distinguish means of per-run P99 values from variation across repetitions. Each repetition uses two serving replicas.
 
 ## Scope and interpretation
 

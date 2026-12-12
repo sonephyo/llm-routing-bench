@@ -34,3 +34,31 @@ Please include:
 - Additional benchmark scripts
 - Documentation improvements
 - Bug fixes
+
+## Extend a routing strategy
+
+1. Add a package under [router/loadbalancer](https://github.com/sonephyo/llm-routing-bench/tree/main/router/loadbalancer) that implements `Route(*http.Request) *backend.Backend`.
+2. Register the constructor in [router/main.go](https://github.com/sonephyo/llm-routing-bench/blob/main/router/main.go). Document the configuration name, observed signals, tie handling and failure behavior in the [strategy reference](reference/routing-strategies.md).
+3. Test selection with known backend states. Use the [local demo](getting-started/dev-mode.md) for forwarding checks. Adaptive strategies require a source of vLLM metrics.
+4. Run the following checks from the repository root with Go installed. Packages reporting `[no test files]` receive compilation coverage only.
+
+```bash
+go test ./...
+go vet ./...
+```
+
+## Report a replication
+
+Include the Git commit, model revision, container image digests, GPU model, driver version, polling interval, strategy, experiment IDs and workload selection. Describe failed requests and exclusions. Attach a summary from the [batch checks](reference/benchmarking.md#validate-a-batch) and explain how you aggregated P99.
+
+## Preview documentation changes
+
+Use Node.js 20 or later and npm. Run these commands from the repository root, then open the URL printed by Docusaurus.
+
+```bash
+cd docs
+npm ci
+npm run typecheck
+npm run build
+npm start
+```

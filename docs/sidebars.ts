@@ -14,7 +14,7 @@ const sidebars: SidebarsConfig = {
     },
     {
       type: 'category',
-      label: 'Reference',
+      label: 'Technical Reference',
       items: [
         'reference/routing-strategies',
         'reference/benchmarking',

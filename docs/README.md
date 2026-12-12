@@ -1,41 +1,17 @@
-# Website
+# LLM Routing Benchmark documentation
 
-This website is built using [Docusaurus](https://docusaurus.io/), a modern static website generator.
+The [documentation website](https://sonephyo.github.io/llm-routing-bench/docs/intro) uses Docusaurus and Mermaid. Edit guides under `docs/docs/`, navigation in `docs/sidebars.ts` and site settings in `docs/docusaurus.config.ts`.
 
-## Installation
-
-```bash
-yarn
-```
-
-## Local Development
+From the repository root, use Node.js 20 or later and npm.
 
 ```bash
-yarn start
+cd docs
+npm ci
+npm run typecheck
+npm run build
+npm start
 ```
 
-This command starts a local development server and opens up a browser window. Most changes are reflected live without having to restart the server.
+Open the local URL printed by Docusaurus. To preview the production build instead, run `npm run serve` from `docs/` after building. Review diagrams in both color modes.
 
-## Build
-
-```bash
-yarn build
-```
-
-This command generates static content into the `build` directory and can be served using any static contents hosting service.
-
-## Deployment
-
-Using SSH:
-
-```bash
-USE_SSH=true yarn deploy
-```
-
-Not using SSH:
-
-```bash
-GIT_USER=<Your GitHub username> yarn deploy
-```
-
-If you are using GitHub pages for hosting, this command is a convenient way to build the website and push to the `gh-pages` branch.
+The [GitHub Pages workflow](../.github/workflows/deploy-docs.yml) builds and deploys changes under `docs/` pushed to `main`. It also supports manual dispatch.

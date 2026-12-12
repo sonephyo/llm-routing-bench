@@ -1,39 +1,31 @@
 ---
 title: Introduction
-sidebar_position: 1
 ---
 
-# llm-routing-bench
+How does the choice of an inference replica affect the time a user waits for a response? This project studies that question with a Go HTTP router, a Vegeta load generator and two vLLM replicas. The primary outcome is the 99th percentile (P99) of client response times within each run.
 
-A Go-based load balancer for LLM inference servers with pluggable routing strategies and integrated benchmarking. The goal is to measure how different routing strategies affect tail latency (p95/p99) in LLM inference serving.
+## Choose a starting point
 
-To read more about this project motivation and system architecture, refer to [Research](./research/motivation).
-
-## Architecture
-
-<img id="architecture-diagram" src={require('/img/architecture-diagram.png').default} alt="Architecture Diagram" width="500" />
-
-## Modes
-
-The router supports two modes, set via the `MODE` env variable:
-
-- **`server`** — Proxies POST requests to backend `/v1/completions`. Requires real vLLM instances and an NVIDIA GPU.
-- **`local`** — Proxies GET requests to lightweight fake backends. No GPU required, suitable for development and testing without GPU.
-
-## Routing Strategies
-
-| Strategy | Flag | Description |
+| Goal | Guide | Expected result |
 |---|---|---|
-| Round Robin | `roundrobin` | Cycles through backends sequentially |
-| Consistent Hashing | `consistenthashing` | FNV-32a hash of request URL maps to a backend on a consistent ring |
-| Least Queue | `leastqueue` | Scrapes `vllm:num_requests_running` from each backend and routes to the least loaded (WIP) |
-| Least KV Cache | `least-kvcache` | TBA |
+| Inspect routing without GPUs | [Local development](getting-started/dev-mode.md) | Two GET requests reach alternating backends |
+| Repeat a workload on two GPUs | [GPU experiment setup](getting-started/production-mode.md) | One JSON file per workload condition |
+| Understand a routing decision | [Routing strategies](reference/routing-strategies.md) | Trace the handler, strategy and cached measurements |
+| Interpret an experiment | [Benchmarking](reference/benchmarking.md) and [Monitoring](reference/metrics.md) | Relate client latency to backend assignments and load |
 
-## Where to Go Next
+## System architecture
 
-- [Prerequisites](./getting-started/prerequisites) — what you need before running anything
-- [Dev Mode](./getting-started/dev-mode) — run the stack locally without a GPU
-- [Production Mode](./getting-started/production-mode) — run with real vLLM on GPU hardware
-- [Routing Strategies Reference](./reference/routing-strategies) — flag names and behavior details
-- [Benchmarking](./reference/benchmarking) — how to run load tests and read the output
-- [Metrics](./reference/metrics) — Prometheus metrics exposed by the router
+The router chooses one backend per request. In local mode it sends a GET to a fake server. In server mode it sends the POST body to a vLLM completion endpoint. The client receives the backend address and response body.
+
+```mermaid
+flowchart LR
+    C["curl or Vegeta"] --> R["Go router"]
+    R --> A["Backend 1"]
+    R --> B["Backend 2"]
+    classDef router fill:#dbeafe,stroke:#2563eb,color:#172554
+    classDef backend fill:#dcfce7,stroke:#15803d,color:#14532d
+    class R router
+    class A,B backend
+```
+
+Two replicas can receive equal numbers of requests and still perform different amounts of work. The [research motivation](research/motivation.md) explains why the study compares request counts and memory utilization as routing signals. See the [experiment design](research/experiment-setup.md) and [results](research/results.md) for the scope of the comparison.

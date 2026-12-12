@@ -2,18 +2,20 @@
 
 **Observability-Aware Routing: Benchmarking Tail Latency in LLM Inference Serving**
 
+**[Documentation website](https://sonephyo.github.io/llm-routing-bench/docs/intro)** · [Research paper (PDF)](Observability-Aware-Routing-Benchmark%20Paper.pdf) · [Poster (PDF)](Poster.pdf) · [Try the router without GPUs](#try-the-router-without-gpus)
+
 This study investigates whether routing requests according to queue depth or key-value (KV) cache utilization reduces 99th-percentile (P99) response time in distributed large language model (LLM) inference.
 
 The benchmark compares Round Robin, Random, Least Queue, and Least KV Cache using a Go HTTP router and two vLLM replicas on SUNY Oswego’s Indigo server. [Vegeta](https://github.com/tsenart/vegeta) generates requests with varying prompt lengths, output token budgets, and arrival patterns.
 
-[Research paper (PDF)](Observability-Aware-Routing-Benchmark%20Paper.pdf) · [Poster (PDF)](Poster.pdf) · [Try the router without GPUs](#try-the-router-without-gpus)
+The documentation website includes step-by-step setup instructions, routing diagrams, benchmark validation checks and monitoring queries.
 
 ## Contents
 
 - [Research motivation](#research-motivation) · [Experiment design](#experiment-design) · [Results](#results)
 - [Architecture](#architecture) · [How routing works](#how-routing-works)
 - [Prerequisites](#prerequisites) · [Local demo](#try-the-router-without-gpus) · [GPU benchmark](#run-the-gpu-benchmark) · [Service ports](#service-ports)
-- [Repository layout](#repository-layout) · [Future work and contributions](#future-work-and-contributions) · [Acknowledgements](#acknowledgements) · [Resources](#resources) · [License](#license)
+- [Developer commands](#developer-commands) · [Repository layout](#repository-layout) · [Future work and contributions](#future-work-and-contributions) · [Acknowledgements](#acknowledgements) · [Resources](#resources) · [License](#license)
 
 ## Research motivation
 
@@ -240,6 +242,35 @@ The repository excludes raw runs from version control. To support independent co
 | Prometheus | 7998 | 7779 |
 | Grafana | 8000 | 7780 |
 | Backends | 7777, 7778 | Internal only |
+
+## Developer commands
+
+Run Make and Go commands from the repository root. See the [Makefile and configuration reference](docs/docs/reference/makefile-reference.md) for environment variables and strategy overrides.
+
+| Command | Purpose |
+|---|---|
+| `make local-up` | Start the fake backends, router and monitoring services with `MODE=local`. |
+| `make local-test` | Send requests to both fake backends and then through the router. |
+| `make local-down` | Stop the local stack. |
+| `make server-up` | Start the GPU stack with `MODE=server`. **This also starts the benchmark.** |
+| `make health` | Send a completion request through the GPU router. Inspect the nested response for errors. |
+| `make logs` | Follow GPU stack logs. For local logs, use `docker compose -f docker-compose.dev.yml logs -f`. |
+| `make run-bench` | Launch a separate benchmark from the host against a running GPU stack. Avoid overlapping runs. |
+| `make server-down` | Stop the GPU stack after the benchmark finishes. |
+| `go test ./...` | Compile all Go packages and run available tests. |
+| `go vet ./...` | Check Go packages for common programming errors. |
+
+### Documentation website
+
+Use Node.js 20 or later and npm. From the repository root, run `cd docs`, then use the commands below.
+
+| Command | Purpose |
+|---|---|
+| `npm ci` | Install dependencies from the lockfile before the first preview or after a lockfile change. |
+| `npm start` | Start the development server. From the repository root, `make docs` runs the same command. |
+| `npm run typecheck` | Check the site's TypeScript files. |
+| `npm run build` | Generate the static site in `docs/build/` and check internal links. |
+| `npm run serve` | Preview the production build locally. |
 
 ## Repository layout
 

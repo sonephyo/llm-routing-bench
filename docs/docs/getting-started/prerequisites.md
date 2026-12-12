@@ -1,42 +1,42 @@
 ---
 title: Prerequisites
-sidebar_position: 1
 ---
 
-Everything you need before running llm-routing-bench.
+| Environment | Requirements |
+|---|---|
+| Both Compose stacks | Git for cloning, Docker with Compose v2 supporting `up --wait`, Make, curl and grep |
+| Local demo | No GPU, model weights or host Go installation required |
+| GPU benchmark | Two NVIDIA GPUs available as devices 0 and 1, compatible drivers, NVIDIA Container Toolkit configured for Docker, Python 3 with `venv` for model download, and access to [Mistral-7B-v0.1](https://huggingface.co/mistralai/Mistral-7B-v0.1) |
+| Optional host benchmark | Go 1.25.7 or later, as specified in [go.mod](https://github.com/sonephyo/llm-routing-bench/blob/main/go.mod) |
 
-## Required Tools
-
-- **Docker** and **Docker Compose** — all services run as containers.
-- **Go** - to debug and run golang code locally
-
-No other dependencies are needed for dev mode. Production mode additionally requires an NVIDIA GPU (see [Production Mode](./production-mode)).
-
-## Environment File
-
-Copy the example env file and fill in the two required fields:
+For a fresh checkout, run the following commands. If you already have a working copy, run subsequent commands from the repository root and preserve any existing `.env`.
 
 ```bash
+git clone https://github.com/sonephyo/llm-routing-bench.git
+cd llm-routing-bench
 cp .env.example .env
 ```
 
-`.env` fields:
+## Verify the environment
 
-| Field | Description | Valid values |
-|---|---|---|
-| `MODE` | Which backend type to use | `server`, `local` |
-| `LB_STRATEGY` | Routing strategy for the load balancer | `roundrobin`, `consistenthashing`, `leastqueue` |
+Run these commands in the repository root. Docker must be running and accessible to the current user.
 
-Example:
-
-```env
-MODE=local
-LB_STRATEGY=roundrobin
+```bash
+docker info
+docker compose version
+make --version
+curl --version
 ```
 
-The `LB_STRATEGY` value can also be passed directly as a `make` variable, which overrides the `.env` value:
+Compose reads `.env` from the project directory. Set `MODE` and `LB_STRATEGY` before starting services. The [configuration reference](../reference/makefile-reference.md) describes the remaining variables.
 
-## Checkout these next
+## Service ports
 
-- [Dev Mode](./dev-mode) — run the stack locally without a GPU
-- [Production Mode](./production-mode) — run with real vLLM on GPU hardware
+| Service | Local demo | GPU stack |
+|---|---:|---:|
+| Router | 7999 | 7999 |
+| Prometheus | 7998 | 7779 |
+| Grafana | 8000 | 7780 |
+| Backends | 7777, 7778 | Internal only |
+
+Both stacks publish port 7999. Stop the active stack before switching modes. Use [local development](dev-mode.md) for routing checks or [GPU experiment setup](production-mode.md) for inference measurements.
